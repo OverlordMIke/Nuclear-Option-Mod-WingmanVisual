@@ -75,7 +75,7 @@ namespace WingmanVisual
             Log = Logger;
             Logger.LogInfo($"{PluginName} v{VersionString} is loading...");
 
-            LoadCustomSounds();
+            StartCoroutine(LoadCustomSounds());
 
             var savedVersion = Config.Bind(
                 section: "Internal",
@@ -418,8 +418,9 @@ namespace WingmanVisual
             Config.Save();
         }
 
-        private void LoadCustomSounds()
+        private System.Collections.IEnumerator LoadCustomSounds()
         {
+            soundsFolder = Path.Combine(Path.GetDirectoryName(Info.Location), "sounds");
             var soundList = new List<KeyValuePair<string, string>>();
 
             soundList.Add(new KeyValuePair<string, string>("wingmanAdded", "wing_added.mp3"));
@@ -441,11 +442,9 @@ namespace WingmanVisual
 
                 Logger.LogInfo("Attempting to load: " + fullPath);
 
-                using (UnityWebRequest uwr = UnityWebRequestMultimedia.GetAudioClip("file://" + fullPath, AudioType.MPEG))
+                using (UnityWebRequest uwr = UnityWebRequestMultimedia.GetAudioClip(new Uri(fullPath).AbsoluteUri, AudioType.MPEG))
                 {
-                    uwr.SendWebRequest();
-
-                    while (!uwr.isDone) { }
+                    yield return uwr.SendWebRequest();
 
                     if (uwr.result == UnityWebRequest.Result.Success)
                     {
