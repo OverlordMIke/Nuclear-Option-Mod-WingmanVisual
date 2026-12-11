@@ -555,7 +555,7 @@ namespace WingmanVisual
         }
     }
 
-    [HarmonyPatch(typeof(GameplayUI), nameof(GameplayUI.ShowSpectatorPanel))]
+    [HarmonyPatch(typeof(GameplayUI), nameof(GameplayUI.CheckShowSpectatorPanel))]
     internal static class GameplayUI_ShowSpectatorPanel_Patch
     {
         static void Postfix()
@@ -563,7 +563,7 @@ namespace WingmanVisual
             if (!WingmanVisual.Enabled.Value)
                 return;
 
-            WingmanVisual.IsSpectating = true;
+            WingmanVisual.IsSpectating = GameplayUI.ShouldShowSpectatorPanel();
         }
     }
 
